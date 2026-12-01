@@ -1862,3 +1862,75 @@ mark {
     background: var(--color-creme-600);
   }
 }
+
+/* --------------------------------------------------------------------------- */
+/* Leitor de codigo pela camera                                                */
+/* --------------------------------------------------------------------------- */
+
+.leitor-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 56dvh;
+  background: #001a22;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.leitor-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.leitor-mira {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 30%;
+  bottom: 30%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  box-shadow: 0 0 0 999px rgba(0, 26, 34, 0.35);
+  pointer-events: none;
+}
+
+.leitor-mira::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 50%;
+  height: 2px;
+  background: #e0484f;
+  animation: leitor-linha 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes leitor-linha {
+  from { transform: translateY(-36px); }
+  to { transform: translateY(36px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leitor-mira::after { animation: none; }
+}
+
+.leitor-estado {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .folha.leitor-folha {
+    width: 560px;
+  }
+}

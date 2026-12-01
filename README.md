@@ -88,6 +88,13 @@ resposta flight) e das convencoes de interface estao em
   conferencia de dinheiro e diferenca.
 - **Vendas**: detalhe da venda, devolucao parcial ou total (volta ao estoque ou
   vira perda) e cancelamento com estorno de estoque, caixa e fiado.
+- **Codigos de barras por leitura**: no cadastro, o codigo de barras (EAN, UPC,
+  Code 128 ou QR code) pode ser lido pela camera do celular, por leitor USB/Bluetooth
+  ou digitado. Na aba Variacoes, "Registrar codigos" percorre os SKUs em sequencia
+  (camera ou bipando um apos o outro), confere o digito verificador e recusa codigo
+  ja usado em outro SKU. O EAN interno antigo continua aceito no PDV. Em Produtos,
+  "Ler codigo" abre o SKU do codigo lido ou comeca um produto novo com ele.
+  A camera exige o sistema aberto em HTTPS.
 - **Cadastros**: produtos com variacoes, precos e margens, fornecedores, clientes,
   usuarios, locais de estoque e tabelas auxiliares (marcas, cores, categorias...).
 - **Estoques separados**: varios locais (galpao/centro de distribuicao + loja),

@@ -3,6 +3,7 @@ import { exigir } from "@/lib/auth";
 import { all, one } from "@/lib/db";
 import { moeda, pct, num } from "@/lib/format";
 import { listaFiltros } from "@/lib/consultas";
+import BotaoLerCodigo from "@/components/BotaoLerCodigo";
 import { Cabecalho, Conteudo, Secao, Tabela, Vazio, TagStatus, Campo, CampoSelect } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +20,9 @@ export default async function ListaProdutos({ searchParams }: { searchParams: Bu
 
   if (sp.q) {
     where.push(`(p.nome ILIKE ? OR p.sku ILIKE ? OR p.modelo_estilo ILIKE ?
-                 OR EXISTS (SELECT 1 FROM variacoes vx WHERE vx.produto_id = p.id AND (vx.sku ILIKE ? OR vx.ean ILIKE ?)))`);
+                 OR p.ean ILIKE ? OR EXISTS (SELECT 1 FROM variacoes vx WHERE vx.produto_id = p.id AND (vx.sku ILIKE ? OR vx.ean ILIKE ? OR vx.codigo_barras_adicional ILIKE ?)))`);
     const l = "%" + sp.q + "%";
-    params.push(l, l, l, l, l);
+    params.push(l, l, l, l, l, l, l);
   }
   if (sp.marca) { where.push("p.marca_id = ?"); params.push(Number(sp.marca)); }
   if (sp.categoria) { where.push("(p.categoria_id = ? OR p.subcategoria_id = ?)"); params.push(Number(sp.categoria), Number(sp.categoria)); }
@@ -79,6 +80,7 @@ export default async function ListaProdutos({ searchParams }: { searchParams: Bu
         acoes={
           <>
             <Link className="btn btn-neutro" href="/estoque">Posicao de estoque</Link>
+            <BotaoLerCodigo />
             <Link className="btn btn-primario" href="/produtos/novo">+ Novo produto</Link>
           </>
         }

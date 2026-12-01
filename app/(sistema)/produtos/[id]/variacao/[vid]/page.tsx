@@ -7,6 +7,7 @@ import { listaFiltros, fornecedoresComparativo } from "@/lib/consultas";
 import { listarEstoques, saldosDoSku } from "@/lib/estoques";
 import { Cabecalho, Conteudo, Secao, Tabela, Vazio, Campo, CampoSelect, CampoArea, Linha, SituacaoEstoque, Grade, Kpi } from "@/components/ui";
 import { postSalvarVariacao } from "@/app/actions/produto-form";
+import { CampoCodigoBarras } from "@/components/LeitorCodigo";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export default async function PaginaVariacao({
 
   const v = await one<any>(`SELECT * FROM vw_estoque_posicao WHERE variacao_id = ?`, variacaoId);
   if (!v || v.produto_id !== produtoId) notFound();
+  v.codigo_barras_adicional = (await one<{ c: string | null }>("SELECT codigo_barras_adicional c FROM variacoes WHERE id = ?", variacaoId))?.c ?? null;
 
   const [f, fornecedores, movimentos, vendas, precos] = await Promise.all([
     listaFiltros(),
@@ -85,7 +87,8 @@ export default async function PaginaVariacao({
           <Secao titulo="Identificacao do SKU" descricao="Cada variacao tem SKU, codigo de barras, cor e comprimento proprios">
             <Linha colunas="repeat(auto-fit,minmax(200px,1fr))">
               <Campo rotulo="SKU" nome="sku" valor={v.sku} obrigatorio />
-              <Campo rotulo="Codigo de barras (EAN/GTIN)" nome="ean" valor={v.ean} ajuda="13 digitos, validado pelo sistema" />
+              <CampoCodigoBarras rotulo="Codigo de barras (EAN/GTIN)" nome="ean" valor={v.ean} variacaoId={variacaoId} ajuda="Bipe, leia com a camera ou digite" />
+              <Campo rotulo="Codigo de barras adicional" nome="codigo_barras_adicional" valor={v.codigo_barras_adicional} ajuda="Segundo codigo aceito no PDV (ex.: etiqueta interna antiga)" />
               <Campo rotulo="Codigo interno" nome="codigo_interno" valor={v.codigo_interno} />
               <CampoSelect
                 rotulo="Status"

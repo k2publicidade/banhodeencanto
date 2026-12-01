@@ -105,9 +105,11 @@ export async function buscarPorCodigo(codigo: string, lojaId?: number | null): P
   const origem = doEstoque ? "vw_estoque_loja vv" : "vw_variacoes vv";
   const r = await one<ItemBusca>(
     `SELECT ${camposItem(doEstoque)} FROM ${origem}
-     WHERE (vv.ean = ? OR vv.codigo_interno = ? OR vv.sku = ? OR vv.ean = ?) ${doEstoque ? "AND vv.loja_id = ?" : ""}
+     WHERE (vv.ean = ? OR vv.codigo_interno = ? OR vv.sku = ? OR vv.ean = ?
+            OR vv.variacao_id IN (SELECT id FROM variacoes WHERE codigo_barras_adicional = ?)) ${doEstoque ? "AND vv.loja_id = ?" : ""}
+     ORDER BY CASE WHEN vv.ean = ? THEN 0 ELSE 1 END
      LIMIT 1`,
-    c, c.toUpperCase(), c.toUpperCase(), c.replace(/\D/g, ""), ...(doEstoque ? [Number(lojaId)] : [])
+    c, c.toUpperCase(), c.toUpperCase(), c.replace(/\D/g, ""), c, ...(doEstoque ? [Number(lojaId)] : []), c
   );
   return r ?? null;
 }

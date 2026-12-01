@@ -60,6 +60,62 @@ O codigo usa `pg` com pool de uma conexao por instancia e
 escritas de caixa, venda, estoque e fiado sao serializadas no PostgreSQL.
 O schema `banho_encanto` nao e publicado pela Data API padrao do Supabase.
 
+## Comecar do zero numa conta nova do Supabase
+
+Quando o banco novo deve comecar vazio (sem produtos, clientes ou vendas):
+
+1. Na conta nova, crie o projeto e copie a URI do **Transaction pooler**
+   (Connect > Transaction pooler, porta `6543`), com a senha no lugar de
+   `[YOUR-PASSWORD]`.
+2. No PowerShell, na pasta do projeto:
+
+```powershell
+.\scripts\iniciar-supabase-novo.ps1 -AtualizarVercel
+```
+
+O script pede a URI sem mostra-la, aplica `lib/schema-postgres.sql`, cria a loja,
+o galpao, as formas de pagamento, as configuracoes e as listas de apoio do
+cadastro (categorias, cores, texturas, comprimentos...) e tres acessos:
+**admin master**, **gerente** e **operador de caixa**. Senhas e PINs aleatorios
+ficam somente em `data/acessos-iniciais.txt` (ignorado pelo Git). Para usar outros
+e-mails: `-EmailAdmin ... -EmailGerente ... -EmailCaixa ...`. Um banco que ja
+tenha usuarios ou produtos e recusado. Com `-AtualizarVercel`, a `DATABASE_URL`
+de Production passa a ser a do banco novo.
+
+3. Publique (`npx vercel --prod`), entre com cada acesso e troque senha e PIN em
+   Configuracoes > Usuarios. Depois apague `data/acessos-iniciais.txt`.
+
+## Trocar de conta do Supabase levando os dados
+
+Para mover para outra conta um sistema que ja tem dados:
+
+1. Na conta nova, crie o projeto e copie a URI do **Transaction pooler**
+   (Connect > Transaction pooler, porta `6543`), com a senha no lugar de
+   `[YOUR-PASSWORD]` (caracteres especiais codificados para URL).
+2. No PowerShell, na pasta do projeto, rode primeiro a simulacao (so conta os
+   registros, nao grava nada) e depois a copia:
+
+```powershell
+.\scripts\trocar-conta-supabase.ps1
+.\scripts\trocar-conta-supabase.ps1 -Confirmar -AtualizarVercel
+```
+
+O script pede a senha da conta antiga e a URI da conta nova sem mostra-las e sem
+grava-las em arquivo. Ele aplica `lib/schema-postgres.sql` no destino, recusa um
+destino que ja tenha usuarios ou produtos, copia todas as tabelas do schema
+`banho_encanto` numa unica transacao (IDs preservados, sequencias avancadas,
+contagem conferida tabela a tabela) e, com `-AtualizarVercel`, troca a
+`DATABASE_URL` de Production. Usuarios, senhas e PINs continuam os mesmos.
+A conta antiga so e lida e fica como copia de seguranca.
+
+3. Publique de novo (`npx vercel --prod`) para a Vercel usar o banco novo e
+   confira login, painel e uma venda de teste. Se Preview tambem usava o banco
+   antigo, troque a variavel de Preview no painel da Vercel.
+
+Sem o PowerShell, o mesmo vale com as variaveis no ambiente:
+`ORIGEM_DATABASE_URL=... DESTINO_DATABASE_URL=... npm run db:migrar-supabase -- --confirmar`.
+O teste automatizado da copia roda com `npm run test:migracao-supabase`.
+
 ## Deploy e verificacao
 
 **Antes de publicar codigo que usa tabelas/views novas** (como as de estoque

@@ -32,6 +32,49 @@ export function ean13Interno(sequencial: number): string {
   return geraEAN13(base);
 }
 
+/* ------------------------------------------------------------------ */
+/* Codigos lidos por camera (codigo de barras ou QR) e leitor USB       */
+/* ------------------------------------------------------------------ */
+
+/** Digito verificador GTIN (EAN-8, UPC-A, EAN-13, GTIN-14): pesos 3,1 a partir da direita */
+export function gtinValido(codigo: string): boolean {
+  if (!/^\d{8}$|^\d{12,14}$/.test(codigo)) return false;
+  const corpo = codigo.slice(0, -1);
+  let soma = 0;
+  for (let i = 0; i < corpo.length; i++) {
+    soma += Number(corpo[corpo.length - 1 - i]) * (i % 2 === 0 ? 3 : 1);
+  }
+  return (10 - (soma % 10)) % 10 === Number(codigo[codigo.length - 1]);
+}
+
+/**
+ * Limpa o que veio do leitor: tira quebras de linha/caracteres de controle que
+ * alguns leitores enviam e, se for numerico, os espacos e hifens.
+ */
+export function normalizarCodigo(bruto: string | null | undefined): string {
+  const s = String(bruto ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+  return /^[\d\s.-]+$/.test(s) ? s.replace(/[\s.-]/g, "") : s;
+}
+
+/** Retorna o motivo para recusar o codigo, ou null se ele pode ser gravado. */
+export function problemaCodigo(codigo: string): string | null {
+  if (!codigo) return "Codigo vazio.";
+  if (codigo.length > 120) return "Codigo longo demais (maximo de 120 caracteres).";
+  if (/^\d+$/.test(codigo) && [8, 12, 13, 14].includes(codigo.length) && !gtinValido(codigo)) {
+    return `Digito verificador invalido para ${codigo.length === 13 ? "EAN-13" : codigo.length === 8 ? "EAN-8" : codigo.length === 12 ? "UPC-A" : "GTIN-14"}. Leia de novo.`;
+  }
+  return null;
+}
+
+/** Nome do formato, para mostrar ao usuario depois da leitura. */
+export function tipoCodigo(codigo: string): string {
+  if (/^\d{13}$/.test(codigo)) return /^2\d{12}$/.test(codigo) ? "EAN-13 interno" : "EAN-13";
+  if (/^\d{8}$/.test(codigo)) return "EAN-8";
+  if (/^\d{12}$/.test(codigo)) return "UPC-A";
+  if (/^\d{14}$/.test(codigo)) return "GTIN-14";
+  return "codigo";
+}
+
 /** Codigo interno legivel: COD-000123 */
 export function codigoInterno(id: number): string {
   return "COD-" + String(id).padStart(6, "0");

@@ -1,7 +1,7 @@
 # Aplica o schema dos ESTOQUES SEPARADOS no Supabase (banco de producao) e,
 # opcionalmente, separa o estoque que esta todo num local entre loja e galpao.
 #
-# Executar interativamente: pede a senha do banco sem exibi-la e nunca grava a
+# Executar interativamente: pede a URI do banco sem exibi-la e nunca grava a
 # URI em arquivo (mesmo padrao do scripts/configurar-banco-vercel.ps1).
 #
 #   .\scripts\aplicar-estoques-supabase.ps1              -> aplica o schema e mostra
@@ -25,13 +25,13 @@ $projectDirectory = Split-Path -Parent $PSScriptRoot
 Push-Location $projectDirectory
 try {
   if ([string]::IsNullOrWhiteSpace($DatabaseUrl)) {
-    $securePassword = Read-Host 'Senha atual do banco Supabase (nao sera exibida)' -AsSecureString
+    # URI completa do Transaction pooler (Connect > Transaction pooler, porta 6543),
+    # para funcionar com qualquer conta/projeto Supabase.
+    $securePassword = Read-Host 'URI do banco Supabase com a senha (nao sera exibida)' -AsSecureString
     $plainPassword = [System.Net.NetworkCredential]::new('', $securePassword).Password
-    if ([string]::IsNullOrWhiteSpace($plainPassword)) { throw 'Senha vazia.' }
-    $encodedPassword = [uri]::EscapeDataString($plainPassword)
-    $env:DATABASE_URL = "postgresql://postgres.arrasckigyaryfjwfgjb:$encodedPassword@aws-1-us-east-2.pooler.supabase.com:6543/postgres?uselibpqcompat=true&sslmode=require"
+    if ([string]::IsNullOrWhiteSpace($plainPassword) -or $plainPassword -notmatch '^postgres(ql)?://') { throw 'Informe a URI postgresql:// do banco.' }
+    $env:DATABASE_URL = $plainPassword.Trim()
     $plainPassword = $null
-    $encodedPassword = $null
   } else {
     $env:DATABASE_URL = $DatabaseUrl
   }

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { all, one, run, tx, auditar } from "@/lib/db";
 import { slugify, arred, parseMoeda } from "@/lib/format";
-import { ean13Interno, codigoInterno } from "@/lib/barcode";
+import { ean13Interno, codigoInterno, normalizarCodigo, problemaCodigo } from "@/lib/barcode";
 import { exigir } from "@/lib/auth";
 
 const N = (v: FormDataEntryValue | null, padrao = 0) => {
@@ -38,7 +38,7 @@ export async function salvarProduto(form: FormData, idExistente?: number) {
 
   const todos = {
     sku: S(form.get("sku")) ?? "BDE-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
-    ean: S(form.get("ean")),
+    ean: normalizarCodigo(S(form.get("ean"))) || null,
     nome,
     nome_reduzido: S(form.get("nome_reduzido")) ?? nome,
     marca_id: ID(form.get("marca_id")),
@@ -259,7 +259,13 @@ export async function salvarVariacao(form: FormData) {
     ncm: S(form.get("ncm")),
     status: S(form.get("status")) ?? "ativo",
     observacoes: S(form.get("observacoes")),
+    ...(form.has("codigo_barras_adicional") ? { codigo_barras_adicional: normalizarCodigo(S(form.get("codigo_barras_adicional"))) || null } : {}),
   };
+  if (campos.ean) {
+    campos.ean = normalizarCodigo(campos.ean);
+    const problema = problemaCodigo(campos.ean);
+    if (problema) return { ok: false, erro: problema };
+  }
 
   let produtoId = 0;
   try {
@@ -284,7 +290,7 @@ export async function salvarVariacao(form: FormData) {
     });
   } catch (e: any) {
     const msg = String(e?.message || "");
-    if (msg.includes("UNIQUE")) return { ok: false, erro: "SKU ou codigo de barras ja usado em outra variacao." };
+    if (msg.includes("UNIQUE") || e?.code === "23505") return { ok: false, erro: "SKU ou codigo de barras ja usado em outra variacao." };
     return { ok: false, erro: msg || "Falha ao salvar a variacao." };
   }
   revalidatePath(`/produtos/${produtoId}`);

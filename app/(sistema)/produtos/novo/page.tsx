@@ -4,10 +4,11 @@ import { one } from "@/lib/db";
 import { listaFiltros } from "@/lib/consultas";
 import { Cabecalho, Conteudo, Secao, Campo, CampoSelect, CampoArea, Linha } from "@/components/ui";
 import { postCriarProduto } from "@/app/actions/produto-form";
+import { CampoCodigoBarras } from "@/components/LeitorCodigo";
 
 export const dynamic = "force-dynamic";
 
-export default async function NovoProduto({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+export default async function NovoProduto({ searchParams }: { searchParams: Promise<{ erro?: string; ean?: string }> }) {
   await exigir();
   const sp = await searchParams;
   const f = await listaFiltros();
@@ -29,7 +30,7 @@ export default async function NovoProduto({ searchParams }: { searchParams: Prom
             <Linha colunas="2fr 1fr 1fr">
               <Campo rotulo="Nome do produto" nome="nome" obrigatorio placeholder="Jumbo Ultra Braid" ajuda="Ex.: Jumbo Ultra Braid, Crochet Twist Out, Mega Hair Fita Adesiva" />
               <Campo rotulo="SKU do produto" nome="sku" placeholder={`BDE-${String(nSku).padStart(3, "0")}`} ajuda="Deixe vazio para gerar" />
-              <Campo rotulo="Codigo de barras do pai" nome="ean" placeholder="Opcional" />
+              <CampoCodigoBarras rotulo="Codigo de barras do pai" nome="ean" valor={sp.ean ?? ""} placeholder="Opcional: bipe ou leia" ajuda="Use a camera ou o leitor; o codigo de cada cor/comprimento e registrado nas variacoes" />
             </Linha>
             <Linha colunas="repeat(auto-fit,minmax(190px,1fr))">
               <CampoSelect rotulo="Marca" nome="marca_id" opcoes={f.marcas.map((m) => ({ valor: m.id, texto: m.nome }))} />

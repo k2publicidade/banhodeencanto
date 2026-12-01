@@ -13,6 +13,8 @@ import {
   postSalvarBloco, postGerarVariacoes, postAjustarPrecos, postAplicarEstoque,
   postVincularFornecedor, postRemoverFornecedor, postExcluirProduto, postExcluirVariacao,
 } from "@/app/actions/produto-form";
+import { CampoCodigoBarras } from "@/components/LeitorCodigo";
+import RegistroCodigos from "./RegistroCodigos";
 
 export const dynamic = "force-dynamic";
 
@@ -204,7 +206,7 @@ export default async function PaginaProduto({
             <Secao titulo="1. Identificacao do produto" descricao="Dados que identificam o produto-pai no catalogo">
               <Linha colunas="repeat(auto-fit,minmax(220px,1fr))">
                 <Campo rotulo="SKU do produto (pai)" nome="sku" valor={p.sku} placeholder="BDE-JUB01" ajuda="Codigo interno unico do produto pai" />
-                <Campo rotulo="Codigo de barras (EAN/GTIN)" nome="ean" valor={p.ean} placeholder="Somente se o fabricante informar" />
+                <CampoCodigoBarras rotulo="Codigo de barras (EAN/GTIN)" nome="ean" valor={p.ean} produtoId={produtoId} placeholder="Somente se o fabricante informar" />
                 <Campo rotulo="Data de cadastro" nome="criado_em" valor={dataBR(p.criado_em)} disabled />
               </Linha>
               <Linha colunas="2fr 1fr">
@@ -350,6 +352,17 @@ export default async function PaginaProduto({
                 </p>
               </form>
             </Secao>
+
+            {variacoes.length ? (
+              <RegistroCodigos
+                itens={variacoes.map((v) => ({
+                  id: v.variacao_id,
+                  sku: v.sku,
+                  ean: v.ean ?? null,
+                  descricao: [v.cor_codigo ? `Cor ${v.cor_codigo}` : "", v.comprimento ? `${v.comprimento}${v.comprimento_unidade ?? ""}` : ""].filter(Boolean).join(" - "),
+                }))}
+              />
+            ) : null}
 
             <Secao
               titulo={`${variacoes.length} variacao(oes) / SKU(s)`}
